@@ -1,0 +1,29 @@
+:host { display: block; max-width: 640px; }
+
+.identity { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1rem; }
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--on-accent);
+  background: linear-gradient(135deg, var(--accent-dark), var(--accent) 60%, #8f7ae6);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+  border-radius: 50%;
+}
+dl { display: grid; gap: 0.35rem; margin: 0; }
+dl div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.5rem; }
+dt { font-size: 0.85rem; color: var(--muted); }
+dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+
+.rename { border-color: var(--accent-soft); border-top: 3px solid var(--accent); }
+.rename h2 { font-size: 1.3rem; }
+
+@media (max-width: 500px) {
+  .identity { align-items: flex-start; }
+  dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

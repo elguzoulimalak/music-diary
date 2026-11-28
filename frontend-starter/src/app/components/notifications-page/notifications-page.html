@@ -1,0 +1,39 @@
+<section>
+  <header class="page-head">
+    <div>
+      <h1>Notifications</h1>
+      <p class="lead">Invitations, morceaux partagés avec vous et commentaires de vos amis.</p>
+    </div>
+  </header>
+
+  @if (items() === null) {
+    <p class="status" role="status">Chargement…</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+    <button type="button" class="ghost" (click)="load()">Réessayer</button>
+  }
+
+  @if (items(); as list) {
+    <ul class="rows notifications">
+      @for (n of list; track n.id) {
+        @let target = link(n);
+        <li [class.unread]="n.unread">
+          <span class="icon" aria-hidden="true">{{ icon(n) }}</span>
+          <span class="info">
+            <span class="line"><b>{{ n.user.name }}</b> {{ text(n) }}</span>
+            <small>
+              {{ formatDate(n.at) }}
+              @if (n.unread) { · <span class="new">Nouveau</span> }
+            </small>
+          </span>
+          <a class="btn ghost small" [routerLink]="target.path">{{ target.label }}</a>
+        </li>
+      } @empty {
+        @if (!error()) {
+          <li class="empty-state">Rien de nouveau. Les invitations, les partages et les commentaires de vos amis apparaîtront ici.</li>
+        }
+      }
+    </ul>
+  }
+</section>

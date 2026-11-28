@@ -1,0 +1,108 @@
+<section>
+  <header class="page-head">
+    <div>
+      @if (fromProject) {
+        <a class="back" [routerLink]="['/projects', fromProject]">← {{ projectTitle(fromProject) }}</a>
+      }
+      <h1>Micro</h1>
+      <p class="lead">Fredonnez une idée ou chantez une mélodie : le mémo vocal devient une version de votre projet.</p>
+    </div>
+  </header>
+
+  <!-- Same console as the piano: status, a big record button, the transport. -->
+  <div class="console" [class.is-recording]="recording()">
+    <div class="console-top">
+      <span class="rec-light" [class.on]="recording()" aria-hidden="true"></span>
+      @switch (state()) {
+        @case ('asking') { <p class="console-status" role="status">Autorisez l'accès au micro dans la fenêtre du navigateur…</p> }
+        @case ('recording') {
+          <p class="rec-status" role="status">Enregistrement… <span class="time">{{ elapsedLabel() }}</span></p>
+        }
+        @case ('converting') { <p class="console-status" role="status">Préparation du fichier audio…</p> }
+        @case ('ready') { <p class="console-status">Mémo prêt : {{ elapsedLabel() }}</p> }
+        @default { <p class="console-status">Prêt à enregistrer ({{ maxMinutes }} min au plus)</p> }
+      }
+    </div>
+
+    <div class="stage">
+      <button type="button" class="big-rec" (click)="recording() ? stop() : start()"
+        [disabled]="state() === 'asking' || state() === 'converting' || saving()"
+        [attr.aria-label]="recording() ? 'Arrêter l’enregistrement' : 'Enregistrer au micro'">
+        <span class="mic" aria-hidden="true">{{ recording() ? '■' : '🎙' }}</span>
+      </button>
+      <div class="meter" [class.live]="recording()" aria-hidden="true">
+        @for (on of meter(); track $index) { <i [class.on]="on" [style.--n]="$index"></i> }
+      </div>
+    </div>
+
+    <div class="transport" role="group" aria-label="Transport">
+      <button type="button" class="record" (click)="start()"
+        [disabled]="state() !== 'idle' && state() !== 'ready' || saving()">
+        <span class="rec-icon" aria-hidden="true"></span> {{ state() === 'ready' ? 'Nouvelle prise' : 'Enregistrer' }}
+      </button>
+      <button type="button" class="stop" (click)="stop()" [disabled]="!recording()">
+        <span aria-hidden="true">■</span> Arrêter
+      </button>
+      <button type="button" class="replay" (click)="togglePreview(preview)" [disabled]="state() !== 'ready'"
+        [attr.aria-pressed]="previewPlaying()">
+        <span aria-hidden="true">{{ previewPlaying() ? '❚❚' : '▶' }}</span> {{ previewPlaying() ? 'Pause' : 'Réécouter' }}
+      </button>
+      <button type="submit" form="save-memo" class="save-btn" [disabled]="state() !== 'ready' || saving()">
+        {{ saving() ? 'Envoi… ' + saveProgress() + ' %' : 'Sauvegarder' }}
+      </button>
+    </div>
+    <audio #preview [src]="previewUrl() || null" hidden (play)="previewPlaying.set(true)"
+      (pause)="previewPlaying.set(false)" (ended)="previewPlaying.set(false)"></audio>
+
+    @if (error()) {
+      <p class="console-error" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  @if (state() === 'ready') {
+    <form id="save-memo" class="card save" (submit)="$event.preventDefault(); save()" novalidate>
+      <div class="save-head">
+        <h2>Sauvegarder le mémo</h2>
+        <button type="button" class="link" (click)="discard()" [disabled]="saving()">Jeter ce mémo</button>
+      </div>
+      <div class="save-fields">
+        <label>Ajouter à
+          <select [formControl]="destination">
+            <option value="">Mes fichiers (piste simple)</option>
+            @for (p of myProjects(); track p.id) {
+              <option [value]="p.id">{{ p.title }} · nouvelle V{{ p.versionCount + 1 }}</option>
+            }
+          </select>
+        </label>
+        <label>Titre
+          <input type="text" [formControl]="title" maxlength="100" />
+          @if (title.invalid && title.touched) {
+            <small class="error">Donnez un titre au mémo.</small>
+          }
+        </label>
+        <label>Visibilité
+          <select [formControl]="visibility">
+            <option value="private">Privée (moi seulement)</option>
+            <option value="public">Publique</option>
+          </select>
+        </label>
+        @if (destination.value) {
+          <label class="wide">Note de la V{{ nextVersion(destination.value) }}
+            <textarea [formControl]="note" rows="2" maxlength="280" placeholder="Ex. refrain fredonné dans le bus"></textarea>
+          </label>
+        }
+      </div>
+      @if (saveError()) {
+        <p class="error" role="alert">{{ saveError() }}</p>
+      }
+    </form>
+  }
+
+  @if (saved(); as s) {
+    @if (s.projectId) {
+      <p class="success notice" role="status">« {{ s.title }} » est ajoutée au projet. <a [routerLink]="['/projects', s.projectId]">Voir l'historique</a></p>
+    } @else {
+      <p class="success notice" role="status">« {{ s.title }} » est ajoutée à vos fichiers. <a routerLink="/tracks">Voir dans Mes fichiers</a></p>
+    }
+  }
+</section>

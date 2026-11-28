@@ -1,0 +1,68 @@
+@if (auth.isAuthenticated()) {
+  <div class="shell">
+    <!-- Desktop: fixed sidebar. Phone: compact bar with a « Menu » button. -->
+    <aside class="sidebar" [class.open]="menuOpen()">
+      <div class="bar">
+        <a class="brand" routerLink="/notebook">
+          <span class="logo" aria-hidden="true">♪</span>
+          <span>Music Diary</span>
+        </a>
+        <button
+          type="button"
+          class="menu-btn ghost"
+          (click)="menuOpen.set(!menuOpen())"
+          [attr.aria-expanded]="menuOpen()"
+          aria-controls="main-nav"
+        >
+          {{ menuOpen() ? 'Fermer' : 'Menu' }}
+          @if (!menuOpen() && notifications.unread()) {
+            <span class="menu-dot"><span class="sr-only">({{ notifications.unread() }} notification(s) non lue(s))</span></span>
+          }
+        </button>
+      </div>
+
+      <div class="nav-wrap" id="main-nav">
+        <nav aria-label="Navigation principale">
+          @for (link of links; track link.path) {
+            <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="link.icon" /></svg>
+              {{ link.label }}
+              @if (link.path === '/notifications' && notifications.unread()) {
+                <span class="count-badge">{{ notifications.unread() }}<span class="sr-only"> non lue(s)</span></span>
+              }
+            </a>
+          }
+        </nav>
+
+        <div class="account">
+          <a class="who" routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <span class="avatar" aria-hidden="true">{{ initials() || '♪' }}</span>
+            <span class="who-text">
+              <b>{{ auth.currentUser()?.name ?? 'Mon compte' }}</b>
+              <small>Profil</small>
+            </span>
+          </a>
+          <button type="button" class="logout ghost" (click)="logout()">Déconnexion</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <header class="public-bar">
+    <a class="brand" routerLink="/login">
+      <span class="logo" aria-hidden="true">♪</span>
+      <span>Music Diary</span>
+    </a>
+    <nav aria-label="Navigation principale">
+      <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Connexion</a>
+      <a routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Inscription</a>
+    </nav>
+  </header>
+  <main class="public">
+    <router-outlet />
+  </main>
+}

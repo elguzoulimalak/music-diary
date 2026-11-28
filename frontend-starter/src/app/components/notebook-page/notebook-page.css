@@ -1,0 +1,55 @@
+:host { display: block; }
+
+.filters { margin-bottom: 1.2rem; }
+
+/* ---------- Album covers ---------- */
+.covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.4rem 1.1rem; margin: 0; padding: 0; list-style: none; }
+.covers .empty-state { grid-column: 1 / -1; }
+.project { display: grid; gap: 0.6rem; color: inherit; text-decoration: none; }
+.project:hover { color: inherit; }
+.project:focus-visible { outline: none; }
+.project:focus-visible .cover { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.covers .cover {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px #00000066, 0 0 0 1px #ffffff14 inset;
+  transition: transform 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+.project:hover .cover, .project:focus-visible .cover { transform: translateY(-4px) rotate(-0.6deg); box-shadow: 0 16px 32px #00000080, 0 0 0 1px #ffffff24 inset; }
+
+/* A record peeking out of the sleeve. */
+.disc {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(var(--h2) 70% 75%) 0 16%, #0b0d17 17% 100%);
+  box-shadow: 0 0 0 3px #ffffff1a;
+}
+.count { position: absolute; left: 0.7rem; bottom: 0.6rem; font-size: 0.78rem; color: #f4f0e8e6; text-shadow: 0 1px 2px #0008; }
+.count b { font-family: var(--display); font-size: 1.6rem; font-weight: 800; }
+
+.meta { display: grid; gap: 0.2rem; justify-items: start; }
+.title { font-family: var(--display); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.meta small { color: var(--muted); }
+
+.status-idea { color: var(--amber); background: var(--amber-soft); border-color: transparent; }
+.status-in_progress { color: var(--info); background: var(--info-soft); border-color: transparent; }
+.status-done { color: var(--success); background: var(--success-soft); border-color: transparent; }
+
+/* ---------- Latest demos ---------- */
+.recent-block { margin-top: 2.2rem; max-width: 680px; }
+.recent-block h2 { margin-bottom: 0.7rem; }
+.mini-cover { flex: none; width: 2.6rem; height: 2.6rem; aspect-ratio: auto; border-radius: 6px; box-shadow: none; }
+
+@media (max-width: 600px) {
+  .covers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 0.8rem; }
+  .title { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover { transition: none; }
+  .project:hover .cover { transform: none; }
+}

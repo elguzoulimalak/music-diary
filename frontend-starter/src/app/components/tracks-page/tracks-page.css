@@ -1,0 +1,41 @@
+:host { display: block; max-width: 920px; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.toolbar .search { flex: 1 1 320px; max-width: 520px; }
+app-track-filters { margin-bottom: 1rem; }
+
+.progress { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; color: var(--muted); }
+.progress progress { width: 8rem; accent-color: var(--accent); }
+
+/* Compact audio list: one line per file. */
+.tracks > li { flex-wrap: wrap; }
+.format {
+  margin-right: 0.3rem;
+  padding: 0 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  background: var(--surface-2);
+  border-radius: 4px;
+}
+.shared { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+
+.share-panel {
+  flex-basis: 100%;
+  margin: 0.2rem 0 0 3.1rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+.share-panel__title { margin: 0 0 0.4rem; font-weight: 600; }
+.share-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.3rem 0; font-weight: 400; }
+
+
+@media (max-width: 600px) {
+  .tracks > li { gap: 0.5rem 0.7rem; }
+  .tracks .info { flex-basis: calc(100% - 3.2rem); }
+  .visibility-badge { margin-left: 3.1rem; }
+  .action-menu { margin-left: auto; }
+  .share-panel { margin-left: 0; }
+}

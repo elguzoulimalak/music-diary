@@ -1,0 +1,153 @@
+<section>
+  <header class="page-head">
+    <div>
+      <h1>Découvrir</h1>
+      <p class="lead">Les versions publiées par la communauté et celles que vos amis vous ont confiées.</p>
+    </div>
+  </header>
+
+  <div class="split">
+  <div class="results">
+    <div class="toolbar">
+      <div class="chips" role="tablist" aria-label="Pistes à afficher">
+        <button type="button" class="chip" role="tab" [class.active]="tab() === 'public'" [attr.aria-selected]="tab() === 'public'" (click)="selectTab('public')">Publiques</button>
+        <button type="button" class="chip" role="tab" [class.active]="tab() === 'shared'" [attr.aria-selected]="tab() === 'shared'" (click)="selectTab('shared')">Partagées avec moi</button>
+        <button type="button" class="chip" role="tab" [class.active]="tab() === 'favorites'" [attr.aria-selected]="tab() === 'favorites'" (click)="selectTab('favorites')"><span aria-hidden="true">❤</span> Mes favoris</button>
+      </div>
+      @if (tab() !== 'favorites') {
+      <form class="search" role="search" (submit)="$event.preventDefault(); applySearch()">
+        <input type="search" [formControl]="search" placeholder="Titre, projet ou genre…" aria-label="Rechercher dans les pistes" maxlength="100" />
+        <button type="submit">Rechercher</button>
+        @if (activeSearch()) {
+          <button type="button" class="link-btn" (click)="clearSearch()">Effacer</button>
+        }
+      </form>
+      }
+    </div>
+    <app-track-filters [hidden]="tab() === 'favorites'" [showOwner]="true" (filtersChange)="onFilters($event)" />
+
+    <h3 class="list-title">
+      @if (tab() === 'favorites') {
+        Mes favoris ({{ total() }})
+      } @else if (activeSearch()) {
+        Résultats pour « {{ activeSearch() }} » ({{ total() }})
+      } @else if (hasCriteria()) {
+        Résultats filtrés ({{ total() }})
+      } @else if (tab() === 'shared') {
+        Partagées avec moi par mes amis
+      } @else {
+        Récemment ajoutées
+      }
+    </h3>
+
+    @if (loading()) {
+      <p class="status">Chargement…</p>
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    <ul class="rows list">
+      @for (track of tracks(); track track.id) {
+        <li class="item" [class.playing]="playingId() === track.id">
+          <button
+            type="button"
+            class="play-btn"
+            (click)="play({ id: track.id, title: versionLabel(track) })"
+            [disabled]="loadingAudioId() !== null"
+            [attr.aria-label]="(playingId() === track.id ? 'Relancer ' : 'Lire ') + track.title"
+          >@if (playingId() === track.id) {
+            <span class="eq" [class.paused]="!isPlaying()" aria-hidden="true"><i></i><i></i><i></i></span>
+          } @else { ▶ }</button>
+          <div class="info">
+            <b>{{ versionLabel(track) }}</b>
+            <small>
+              par {{ track.ownerName }}@if (isMine(track)) { <span class="mine">(vous)</span> } · {{ formatDate(track.createdAt) }}
+            </small>
+          </div>
+          @if (!isMine(track)) {
+            <button type="button" class="fav-btn" [class.on]="isFavorite(track)" (click)="toggleFavorite(track)"
+              [disabled]="favoriteBusyId() === track.id" [attr.aria-pressed]="isFavorite(track)"
+              [attr.aria-label]="(isFavorite(track) ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') + track.title">
+              <span aria-hidden="true">{{ isFavorite(track) ? '❤' : '♡' }}</span>
+            </button>
+          }
+          <button type="button" class="ghost small comment-toggle" (click)="toggleComments(track.id)"
+            [attr.aria-expanded]="commentsOpenId() === track.id" [attr.aria-controls]="'comments-' + track.id">
+            <span aria-hidden="true">💬</span> {{ commentsOpenId() === track.id ? 'Fermer' : 'Commenter' }}
+          </button>
+          @if (commentsOpenId() === track.id) {
+            <app-comments-panel class="row-comments" [id]="'comments-' + track.id" [trackId]="track.id"
+              [placeholder]="'Votre avis pour ' + track.ownerName + '…'" />
+          }
+        </li>
+      } @empty {
+        @if (!loading()) {
+          <li class="empty-state">
+            @if (tab() === 'favorites') {
+              Aucun favori pour l'instant. Touchez ♡ sur un morceau public ou partagé pour le retrouver ici.
+            } @else if (activeSearch()) {
+              Aucune piste ne correspond à « {{ activeSearch() }} ».
+            } @else if (hasCriteria()) {
+              Aucune piste ne correspond à ces filtres.
+            } @else if (tab() === 'shared') {
+              Aucun ami ne vous a encore partagé de piste.
+            } @else {
+              Aucune piste publique pour l'instant. Rendez une de vos pistes publique depuis votre carnet.
+            }
+          </li>
+        }
+      }
+    </ul>
+
+    @if (favoriteError()) {
+      <p class="error" role="alert">{{ favoriteError() }}</p>
+    }
+    <div class="pager" [hidden]="tab() === 'favorites'">
+      <button type="button" (click)="go(page() - 1)" [disabled]="page() === 1">Préc.</button>
+      <span>Page {{ page() }} / {{ pages() }}</span>
+      <button type="button" (click)="go(page() + 1)" [disabled]="page() === pages()">Suiv.</button>
+    </div>
+
+    @if (loadingAudioId()) {
+      <p class="status" role="status">Chargement du morceau…</p>
+    }
+    @if (playError()) {
+      <p class="error" role="alert">{{ playError() }}</p>
+    }
+    @if (audioUrl()) {
+      <app-practice-player [src]="audioUrl()" [title]="playingTitle()"
+        (playingChange)="isPlaying.set($event)" (ended)="playingId.set(null)" (closed)="stop()" (audioError)="onAudioError()" />
+    }
+  </div>
+
+  <aside class="activity" aria-labelledby="activity-title">
+    <div class="section-title">
+      <h3 id="activity-title">Activité de mes amis</h3>
+      <button type="button" class="link-btn" (click)="loadActivity()" [disabled]="activityLoading()">Actualiser</button>
+    </div>
+    @if (activityError()) {
+      <p class="error" role="alert">{{ activityError() }}</p>
+    }
+    <ul class="rows feed">
+      @for (item of activity(); track item.id) {
+        <li [class.playing]="playingId() === item.track.id">
+          <span class="feed__icon" aria-hidden="true">{{ item.type === 'track_shared' ? '🔗' : item.type === 'track_commented' ? '💬' : '🎸' }}</span>
+          <span class="feed__text">
+            <b>{{ item.user.name }}</b> {{ describe(item) }} « {{ item.track.title }} »
+            <small>{{ formatDate(item.at) }}</small>
+          </span>
+          <button type="button" class="play-btn" (click)="play(item.track)" [disabled]="loadingAudioId() !== null"
+            [attr.aria-label]="'Lire ' + item.track.title">▶</button>
+        </li>
+      } @empty {
+        @if (!activityLoading() && !activityError()) {
+          <li class="empty-state">
+            Rien de nouveau chez vos amis. <a routerLink="/friends">Inviter des amis</a>
+          </li>
+        }
+      }
+    </ul>
+  </aside>
+  </div>
+</section>

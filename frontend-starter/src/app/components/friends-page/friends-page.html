@@ -1,0 +1,91 @@
+<section>
+  <header class="page-head">
+    <div>
+      <h1>Amis</h1>
+      <p class="lead">Les musiciens avec qui vous partagez vos versions privées.</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" (click)="inviteOpen.set(!inviteOpen())" [attr.aria-expanded]="inviteOpen()" aria-controls="invite-panel">
+        {{ inviteOpen() ? 'Fermer' : '+ Inviter un ami' }}
+      </button>
+    </div>
+  </header>
+
+  <div id="invite-panel" class="drawer" [hidden]="!inviteOpen()" role="region" aria-labelledby="invite-title">
+    <h2 id="invite-title">Inviter un ami</h2>
+    <form class="invite" (submit)="$event.preventDefault(); invite()" novalidate>
+      <label>Email de votre ami
+        <input type="email" [formControl]="email" placeholder="ami@exemple.fr" autocomplete="off" />
+        @if (email.invalid && email.touched) {
+          <small class="error">Saisissez un email valide.</small>
+        }
+      </label>
+      <div class="form-actions">
+        <button type="submit" [disabled]="inviting()">{{ inviting() ? 'Envoi…' : 'Envoyer l’invitation' }}</button>
+      </div>
+    </form>
+    @if (inviteError()) {
+      <p class="error" role="alert">{{ inviteError() }}</p>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="status" role="status">Chargement…</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (incoming().length) {
+    <h3 class="list-title">Invitations reçues ({{ incoming().length }})</h3>
+    <ul class="rows people incoming">
+      @for (request of incoming(); track request.id) {
+        <li>
+          <span class="avatar" aria-hidden="true">{{ initials(request.user.name) }}</span>
+          <span class="info"><b>{{ request.user.name }}</b><small>{{ request.user.email }}</small></span>
+          <span class="badge state-in">Vous invite</span>
+          <span class="actions">
+            <button type="button" class="small" (click)="accept(request)" [disabled]="busyId() !== null">Accepter</button>
+            <button type="button" class="ghost small" (click)="decline(request)" [disabled]="busyId() !== null">Refuser</button>
+          </span>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (outgoing().length) {
+    <h3 class="list-title">Invitations envoyées ({{ outgoing().length }})</h3>
+    <ul class="rows people outgoing">
+      @for (request of outgoing(); track request.id) {
+        <li>
+          <span class="avatar" aria-hidden="true">{{ initials(request.user.name) }}</span>
+          <span class="info"><b>{{ request.user.name }}</b><small>{{ request.user.email }}</small></span>
+          <span class="badge">En attente</span>
+          <button type="button" class="ghost small" (click)="cancel(request)" [disabled]="busyId() !== null">Annuler</button>
+        </li>
+      }
+    </ul>
+  }
+
+  <h3 class="list-title">Amis ({{ friends().length }})</h3>
+  <ul class="rows people friends">
+    @for (friend of friends(); track friend.friendshipId) {
+      <li>
+        <span class="avatar" aria-hidden="true">{{ initials(friend.user.name) }}</span>
+        <span class="info"><b>{{ friend.user.name }}</b><small>{{ friend.user.email }}</small></span>
+        <span class="badge public">Ami</span>
+        <button type="button" class="danger small" (click)="remove(friend)" [disabled]="busyId() !== null"
+          [attr.aria-label]="'Retirer ' + friend.user.name">
+          {{ busyId() === friend.user.id ? 'Retrait…' : 'Retirer' }}
+        </button>
+      </li>
+    } @empty {
+      @if (!loading()) {
+        <li class="empty-state">
+          Pas encore d'amis.
+          <button type="button" class="link-btn" (click)="inviteOpen.set(true)">Inviter quelqu'un avec son email</button>
+        </li>
+      }
+    }
+  </ul>
+</section>

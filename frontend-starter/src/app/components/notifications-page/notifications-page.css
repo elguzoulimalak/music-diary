@@ -1,0 +1,27 @@
+:host { display: block; max-width: 760px; }
+
+.notifications > li { position: relative; }
+.icon { flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; font-size: 1.05rem; background: var(--surface-2); border-radius: 50%; }
+.line { white-space: normal; overflow-wrap: anywhere; }
+.notifications .info b { display: inline; }
+.notifications small { color: var(--muted); }
+.new { font-weight: 600; color: var(--accent); }
+/* New since the last visit: a lavender bar on the left. */
+.notifications > li.unread { background: var(--accent-soft); }
+.notifications > li.unread::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+.btn.small { flex: none; min-height: 2rem; padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+
+@media (max-width: 600px) {
+  .notifications > li { flex-wrap: wrap; }
+  .notifications .info { flex-basis: calc(100% - 3.2rem); }
+  .btn.small { margin-left: 3.1rem; }
+}

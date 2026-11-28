@@ -1,0 +1,200 @@
+<section>
+  <a routerLink="/notebook" class="back">← Mon carnet</a>
+
+  @if (loading()) {
+    <p class="status" role="status">Chargement du projet…</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (project(); as p) {
+    <header class="page-head">
+      @let c = cover(p.id);
+      <span [class]="'head-cover cover pattern-' + c.pattern" [style]="c.style" aria-hidden="true"></span>
+      <div class="head-text">
+        <p class="kicker">Projet</p>
+        <h1>{{ p.title }}</h1>
+        <div class="meta">
+          <label class="status-select">
+            <span class="sr-only">Statut du projet</span>
+            <select [value]="p.status" (change)="changeStatus($any($event.target).value)">
+              @for (s of statuses; track s.value) {
+                <option [value]="s.value" [selected]="s.value === p.status">{{ s.label }}</option>
+              }
+            </select>
+          </label>
+          @if (p.genre) { <span>{{ p.genre }}</span> }
+          <span>{{ versions().length }} version{{ versions().length > 1 ? 's' : '' }}</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button type="button" (click)="toggleAdd()" [attr.aria-expanded]="addOpen()" aria-controls="add-version">
+          {{ addOpen() ? 'Fermer' : '+ Ajouter une version' }}
+        </button>
+        <a class="btn ghost" [routerLink]="['/piano']" [queryParams]="{ project: p.id }"
+          [attr.title]="versions().length ? 'Jouer par-dessus la dernière version' : 'Commencer le morceau au piano'">
+          <span aria-hidden="true">🎹</span> Ajouter du piano
+        </a>
+        <a class="btn ghost" [routerLink]="['/micro']" [queryParams]="{ project: p.id }" title="Enregistrer un mémo vocal comme nouvelle version">
+          <span aria-hidden="true">🎙</span> Micro
+        </a>
+      </div>
+    </header>
+
+    <div id="add-version" class="drawer add" [hidden]="!addOpen()" role="region" aria-labelledby="add-title">
+      <h2 id="add-title">Ajouter la V{{ nextNumber() }}</h2>
+      <form #versionForm (submit)="$event.preventDefault(); addVersion(versionForm)" novalidate>
+        <label>Fichier audio
+          <input type="file" accept="audio/*" (change)="onFile($event)" />
+          @if (fileError()) {
+            <small class="error">{{ fileError() }}</small>
+          }
+        </label>
+        <label>Titre (facultatif)
+          <input type="text" [formControl]="versionTitle" [placeholder]="'V' + nextNumber()" maxlength="100" />
+        </label>
+        <label>Visibilité
+          <select [formControl]="versionVisibility">
+            <option value="private">Privée (moi seulement)</option>
+            <option value="public">Publique</option>
+          </select>
+        </label>
+        <label class="wide">Note
+          <textarea [formControl]="versionNote" rows="2" maxlength="280" placeholder="Ex. maquette au piano, refrain à retravailler"></textarea>
+        </label>
+        @if (uploadError()) {
+          <p class="error wide" role="alert">{{ uploadError() }}</p>
+        }
+        <div class="form-actions">
+          <button type="submit" [disabled]="uploading()">
+            {{ uploading() ? 'Envoi… ' + uploadProgress() + ' %' : 'Ajouter la version' }}
+          </button>
+          <span class="status">ou <a [routerLink]="['/piano']" [queryParams]="{ project: p.id }">enregistrer au piano</a>
+            @if (versions().length) { par-dessus la dernière version }
+            ou <a [routerLink]="['/micro']" [queryParams]="{ project: p.id }">au micro</a></span>
+        </div>
+      </form>
+    </div>
+
+    @if (message()) {
+      <p class="message" role="status">{{ message() }}</p>
+    }
+
+    <!-- Signature: the versions as clips on a studio track. -->
+    <article class="history" aria-labelledby="history-title">
+      <div class="section-title">
+        <h2 id="history-title">Historique</h2>
+        <span class="status">Choisissez une version pour voir ses détails.</span>
+      </div>
+      <div class="track-lane">
+        <ol class="timeline">
+          @for (v of versions(); track v.id) {
+            <li [class.selected]="selected()?.id === v.id" [class.playing]="playingId() === v.id">
+              <button type="button" class="clip" (click)="select(v)" [attr.aria-pressed]="selected()?.id === v.id"
+                [attr.aria-label]="'V' + v.versionNumber + ' · ' + v.title + ', voir les détails'">
+                <span class="clip-head">
+                  <span class="num">V{{ v.versionNumber }}</span>
+                  <span class="badge vis" [class.public]="v.visibility === 'public'">
+                    {{ v.visibility === 'public' ? 'Publique' : 'Privée' }}{{ v.sharedWith?.length ? ' · partagée (' + v.sharedWith!.length + ')' : '' }}
+                  </span>
+                </span>
+                <b class="clip-title">{{ v.title }}</b>
+                <small>
+                  {{ formatDate(v.createdAt) }}
+                  @if (mixLabel(v)) { · <span class="mix">{{ mixLabel(v) }}</span> }
+                </small>
+                <span class="wave" aria-hidden="true">
+                  @for (h of waveform(v.id); track $index) { <i [style.height.%]="h"></i> }
+                </span>
+              </button>
+              <button type="button" class="clip-play play-btn" (click)="play(v)"
+                [attr.aria-label]="(playingId() === v.id ? 'Relancer ' : 'Écouter ') + 'V' + v.versionNumber">
+                @if (playingId() === v.id) {
+                  <span class="eq" [class.paused]="!isPlaying()" aria-hidden="true"><i></i><i></i><i></i></span>
+                } @else { ▶ }
+              </button>
+            </li>
+          } @empty {
+            <li class="empty-state">Pas encore de version : ajoutez votre première maquette (mémo vocal, piano…) en V1.</li>
+          }
+        </ol>
+      </div>
+    </article>
+
+    @if (selected(); as v) {
+      <!-- Details of the selected version and its actions. -->
+      <article class="detail" aria-labelledby="detail-title" aria-live="polite">
+        <div class="detail-head">
+          <span class="num big">V{{ v.versionNumber }}</span>
+          <div>
+            <h2 id="detail-title">{{ v.title }}</h2>
+            <p class="status">
+              {{ formatDate(v.createdAt) }}
+              @if (mixLabel(v)) { · <span class="mix">{{ mixLabel(v) }}</span> }
+              · <span class="badge vis" [class.public]="v.visibility === 'public'">{{ v.visibility === 'public' ? 'Publique' : 'Privée' }}</span>
+              @if (v.sharedWith?.length) { · partagée avec {{ v.sharedWith!.length }} ami(s) }
+            </p>
+          </div>
+        </div>
+
+        @if (editingNoteId() === v.id) {
+          <div class="note-edit">
+            <textarea [formControl]="noteDraft" rows="2" maxlength="280" aria-label="Note"></textarea>
+            <button type="button" (click)="saveNote(v)" [disabled]="busyId() === v.id">Enregistrer</button>
+            <button type="button" class="ghost" (click)="editingNoteId.set(null)">Annuler</button>
+          </div>
+        } @else {
+          <p class="note">
+            @if (v.note) { « {{ v.note }} » } @else { <span class="muted">Pas de note.</span> }
+            <button type="button" class="link" (click)="editNote(v)">{{ v.note ? 'Modifier la note' : 'Ajouter une note' }}</button>
+          </p>
+        }
+
+        <div class="actions">
+          <button type="button" class="play" (click)="play(v)">
+            {{ playingId() === v.id ? '♪ En écoute' : '▶ Écouter' }}
+          </button>
+          <button type="button" class="ghost" (click)="download(v)">Télécharger</button>
+          <button type="button" class="ghost" (click)="toggleVisibility(v)" [disabled]="busyId() === v.id">
+            {{ v.visibility === 'public' ? 'Rendre privée' : 'Publier' }}
+          </button>
+          <button type="button" class="ghost" (click)="toggleShare(v)" [attr.aria-expanded]="shareOpenId() === v.id">Partager avec un ami</button>
+          <button type="button" class="danger" (click)="deleteVersion(v)" [disabled]="busyId() === v.id">Supprimer</button>
+        </div>
+
+        @if (shareOpenId() === v.id) {
+          <div class="share-panel">
+            <p>Demander un avis à un ami avant de publier :</p>
+            @if (friendsError()) {
+              <p class="error">{{ friendsError() }}</p>
+            } @else if (friends() === null) {
+              <p class="status">Chargement de vos amis…</p>
+            } @else {
+              @for (friend of friends(); track friend.id) {
+                <label class="share-row">
+                  <input type="checkbox" [checked]="isSharedWith(v, friend)" [disabled]="busyId() === v.id" (change)="shareWith(v, friend)" />
+                  {{ friend.name }}
+                </label>
+              } @empty {
+                <p class="status">Aucun ami pour l'instant. <a routerLink="/friends">Inviter des amis</a></p>
+              }
+            }
+          </div>
+        }
+
+        <!-- What friends think of this version (owner can answer or delete). -->
+        <app-comments-panel [trackId]="v.id" placeholder="Répondre à vos amis, ou noter une idée…" />
+      </article>
+    }
+
+    @if (audioUrl()) {
+      <app-practice-player [src]="audioUrl()" [title]="playingTitle()"
+        (playingChange)="isPlaying.set($event)" (ended)="playingId.set(null)" (closed)="stop()" />
+    }
+
+    <footer class="danger-zone">
+      <button type="button" class="danger small" (click)="deleteProject()">Supprimer le projet</button>
+    </footer>
+  }
+</section>

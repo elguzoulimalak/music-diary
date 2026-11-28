@@ -1,0 +1,56 @@
+:host { display: block; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; }
+.toolbar .search { flex: 1 1 320px; max-width: 460px; }
+.list-title { margin: 1.3rem 0 0.6rem; }
+.mine { color: var(--accent); }
+
+/* Comments open under their row. */
+.list > li.item { flex-wrap: wrap; }
+.comment-toggle { flex: none; }
+.row-comments { flex-basis: 100%; padding-left: 3.1rem; }
+@media (max-width: 600px) {
+  .list .info { flex-basis: calc(100% - 3.2rem); }
+  .comment-toggle { margin-left: 3.1rem; }
+  .fav-btn { margin-left: 3.1rem; }
+  .fav-btn + .comment-toggle { margin-left: 0; }
+  .row-comments { padding-left: 0; }
+}
+
+/* Friends' activity: right column on desktop, under the results on phones. */
+.activity { display: grid; gap: 0.6rem; }
+.activity .section-title { margin: 0; }
+.feed > li:not(.empty-state) { align-items: flex-start; }
+.feed > li.playing { background: var(--accent-soft); }
+.feed__icon { flex: none; margin-top: 0.1rem; }
+.feed__text { flex: 1; min-width: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.feed__text small { display: block; color: var(--muted); }
+.feed .play-btn { width: 2rem; height: 2rem; }
+
+@media (min-width: 961px) {
+  .activity { position: sticky; top: 1.5rem; }
+}
+@media (max-width: 960px) {
+  .activity { margin-top: 1rem; }
+}
+
+/* ❤ favorite button: empty heart, then a filled lavender heart. */
+.fav-btn {
+  flex: none;
+  width: 2.3rem;
+  height: 2.3rem;
+  min-height: 0;
+  padding: 0;
+  font-size: 1.15rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+.fav-btn:hover:not(:disabled) { color: var(--accent); background: var(--accent-soft); }
+.fav-btn.on { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.fav-btn.on span { display: inline-block; animation: heart-pop 220ms var(--ease); }
+@keyframes heart-pop { 50% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) {
+  .fav-btn.on span { animation: none; }
+}

@@ -1,0 +1,32 @@
+:host { display: block; margin-top: 0.6rem; }
+
+.toggle {
+  min-height: 2rem;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.86rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+.toggle:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+.count {
+  min-width: 1.2rem;
+  padding: 0 0.35rem;
+  font-size: 0.75rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.panel {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.8rem;
+  margin-top: 0.6rem;
+  padding: 0.8rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+.panel label { display: grid; gap: 0.3rem; margin: 0; font-size: 0.85rem; flex: 1 1 9rem; }

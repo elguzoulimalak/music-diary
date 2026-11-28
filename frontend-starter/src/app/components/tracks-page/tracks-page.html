@@ -1,0 +1,164 @@
+<section>
+  <header class="page-head">
+    <div>
+      <h1>Mes fichiers</h1>
+      <p class="lead">Tous vos fichiers audio, y compris les versions de vos projets.</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" (click)="importOpen.set(!importOpen())" [attr.aria-expanded]="importOpen()" aria-controls="import-panel">
+        {{ importOpen() ? 'Fermer' : '+ Importer un audio' }}
+      </button>
+    </div>
+  </header>
+
+  <div id="import-panel" class="drawer" [hidden]="!importOpen()" role="region" aria-labelledby="import-title">
+    <h2 id="import-title">Importer un audio</h2>
+    <form (submit)="$event.preventDefault(); upload()" novalidate>
+      <label>Fichier audio
+        <input #fileInput type="file" accept="audio/*" (change)="choose($event)" [disabled]="uploading()" />
+      </label>
+      <label>Titre<input [formControl]="title" placeholder="Nom du fichier par défaut" /></label>
+      <label>Visibilité
+        <select [formControl]="visibility">
+          <option value="private">Privée (moi seulement)</option>
+          <option value="public">Publique (visible dans Découvrir)</option>
+        </select>
+      </label>
+      <div class="form-actions">
+        <button type="submit" [disabled]="!file || uploading()">
+          {{ uploading() ? 'Envoi en cours…' : 'Envoyer' }}
+        </button>
+        @if (uploading()) {
+          <span class="progress" role="status">
+            <progress max="100" [value]="uploadProgress()" aria-label="Progression de l'envoi"></progress>
+            {{ uploadProgress() < 100 ? uploadProgress() + ' %' : 'Finalisation…' }}
+          </span>
+        }
+      </div>
+    </form>
+    @if (uploadError()) {
+      <p class="error" role="alert">{{ uploadError() }}</p>
+    }
+    @if (uploadSuccess()) {
+      <p class="success" role="status">{{ uploadSuccess() }}</p>
+    }
+  </div>
+
+  <div class="toolbar">
+    <form class="search" role="search" (submit)="$event.preventDefault(); applySearch()">
+      <input type="search" [formControl]="search" placeholder="Rechercher un titre…" aria-label="Rechercher dans mes pistes" maxlength="100" />
+      <button type="submit">Rechercher</button>
+      @if (activeSearch()) {
+        <button type="button" class="link-btn" (click)="clearSearch()">Effacer</button>
+      }
+    </form>
+    <button type="button" class="ghost small" (click)="load()">Actualiser</button>
+  </div>
+  <app-track-filters [showOwner]="false" (filtersChange)="onFilters($event)" />
+
+  @if (loading()) {
+    <p class="status" role="status">Chargement…</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <ul class="rows tracks">
+    @for (track of tracks(); track track.id) {
+      <li [class.playing]="playingId() === track.id">
+        <button
+          type="button"
+          class="play-btn"
+          (click)="play(track)"
+          [disabled]="loadingAudioId() !== null"
+          [attr.aria-label]="(playingId() === track.id ? 'Relancer ' : 'Lire ') + track.title"
+        >@if (playingId() === track.id) {
+          <span class="eq" [class.paused]="!isPlaying()" aria-hidden="true"><i></i><i></i><i></i></span>
+        } @else { ▶ }</button>
+        <span class="info">
+          <b>{{ track.title }}</b>
+          <small>
+            <span class="format">{{ formatExt(track.originalName) }}</span>
+            {{ formatSize(track.size) }} · {{ formatDate(track.createdAt) }}
+          </small>
+        </span>
+        <span class="visibility-badge" [class.public]="track.visibility === 'public'">
+          {{ track.visibility === 'public' ? 'Publique' : 'Privée' }}
+        </span>
+        @if (track.sharedWith?.length) {
+          <span class="shared" [attr.title]="'Partagée avec ' + track.sharedWith!.length + ' ami(s)'">Partagée ({{ track.sharedWith!.length }})</span>
+        }
+        <details class="action-menu" #menu>
+          <summary [attr.aria-label]="'Actions pour ' + track.title">Actions</summary>
+          <div class="menu">
+            <button type="button" (click)="menu.open = false; toggleVisibility(track)" [disabled]="togglingId() !== null">
+              {{ togglingId() === track.id ? 'Modification…' : track.visibility === 'public' ? 'Rendre privée' : 'Rendre publique' }}
+            </button>
+            <button type="button" (click)="menu.open = false; toggleSharePanel(track)" [attr.aria-expanded]="sharingTrackId() === track.id">
+              Partager avec un ami{{ track.sharedWith?.length ? ' (' + track.sharedWith!.length + ')' : '' }}
+            </button>
+            <button type="button" class="danger" (click)="menu.open = false; remove(track)" [disabled]="deletingId() !== null">
+              {{ deletingId() === track.id ? 'Suppression…' : 'Supprimer' }}
+            </button>
+          </div>
+        </details>
+
+        @if (sharingTrackId() === track.id) {
+          <div class="share-panel">
+            <p class="share-panel__title">Partager « {{ track.title }} » avec mes amis</p>
+            @if (friendsError()) {
+              <p class="error" role="alert">{{ friendsError() }}</p>
+            } @else if (friends() === null) {
+              <p class="status">Chargement…</p>
+            } @else {
+              @for (friend of friends(); track friend.id) {
+                <label class="share-row">
+                  <input
+                    type="checkbox"
+                    [checked]="isSharedWith(track, friend.id)"
+                    [disabled]="shareBusyId() !== null"
+                    (change)="toggleShare(track, friend)"
+                  />
+                  {{ friend.name }}
+                </label>
+              } @empty {
+                <p class="status">Aucun ami pour l'instant. <a routerLink="/friends">Inviter des amis</a></p>
+              }
+            }
+            <button type="button" class="link-btn" (click)="toggleSharePanel(track)">Fermer</button>
+          </div>
+        }
+      </li>
+    } @empty {
+      @if (!loading()) {
+        <li class="empty-state">
+          @if (activeSearch()) {
+            Aucune piste ne correspond à « {{ activeSearch() }} ».
+          } @else if (hasCriteria()) {
+            Aucune piste ne correspond à ces filtres.
+          } @else {
+            Aucune piste pour l'instant.
+            <button type="button" class="link-btn" (click)="importOpen.set(true)">Importer votre premier fichier audio</button>
+          }
+        </li>
+      }
+    }
+  </ul>
+
+  <div class="pager">
+    <button type="button" (click)="go(page() - 1)" [disabled]="page() === 1">Préc.</button>
+    <span>Page {{ page() }} / {{ pages() }}</span>
+    <button type="button" (click)="go(page() + 1)" [disabled]="page() === pages()">Suiv.</button>
+  </div>
+
+  @if (loadingAudioId()) {
+    <p class="status" role="status">Chargement du morceau…</p>
+  }
+  @if (playError()) {
+    <p class="error" role="alert">{{ playError() }}</p>
+  }
+  @if (audioUrl()) {
+    <app-practice-player [src]="audioUrl()" [title]="playingTitle()"
+      (playingChange)="isPlaying.set($event)" (ended)="playingId.set(null)" (closed)="stop()" (audioError)="onAudioError()" />
+  }
+</section>

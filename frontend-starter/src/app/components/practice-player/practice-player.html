@@ -1,0 +1,101 @@
+<section class="player" aria-label="Lecteur audio">
+  <audio
+    #audio
+    [src]="src()"
+    autoplay
+    (play)="onPlay()"
+    (pause)="onPause()"
+    (ended)="onEnded()"
+    (timeupdate)="checkLoop()"
+    (loadedmetadata)="onLoaded()"
+    (durationchange)="onLoaded()"
+    (error)="audioError.emit()"
+  ></audio>
+
+  <button type="button" class="toggle" (click)="toggle()" [attr.aria-label]="playing() ? 'Pause' : 'Lecture'">
+    @if (playing()) {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+    } @else {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+    }
+  </button>
+
+  <div class="main">
+    <p class="now-playing" aria-live="polite">
+      <span class="eq" [class.paused]="!playing()" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="sr-only">En cours :</span> <b>{{ title() }}</b>
+    </p>
+    <div class="progress-row">
+      <span class="time">{{ formatTime(currentTime()) }}</span>
+      <div class="timeline">
+        @if (loopStyle(); as l) {
+          <div class="timeline__loop" [class.off]="!loopEnabled()" [style.left.%]="l.left" [style.width.%]="l.width"></div>
+        }
+        <div class="timeline__progress" [style.width.%]="progress()"></div>
+        @if (markerA() !== null) {
+          <span class="marker" [style.left.%]="markerA()">A</span>
+        }
+        @if (markerB() !== null) {
+          <span class="marker" [style.left.%]="markerB()">B</span>
+        }
+        <!-- Transparent slider on top of the bar: mouse, touch and arrow keys. -->
+        <input
+          type="range"
+          class="seek"
+          min="0"
+          [max]="duration() || 0"
+          step="0.1"
+          [value]="currentTime()"
+          [disabled]="!duration()"
+          (input)="seekTo(+$any($event.target).value)"
+          aria-label="Position dans le morceau"
+          [attr.aria-valuetext]="formatTime(currentTime()) + ' sur ' + formatTime(duration())"
+        />
+      </div>
+      <span class="time">{{ duration() ? formatTime(duration()) : '--:--' }}</span>
+    </div>
+  </div>
+
+  <details class="practice">
+    <summary>
+      Pratique
+      @if (rate() !== 1) { <span class="tag">{{ (rate() * 100).toFixed(0) }} %</span> }
+      @if (loopEnabled()) { <span class="tag">boucle A-B</span> }
+    </summary>
+    <div class="tools">
+      <div class="tool">
+        <h3>Vitesse <b class="value">{{ (rate() * 100).toFixed(0) }} %</b></h3>
+        <input
+          type="range"
+          [min]="rateMin"
+          [max]="rateMax"
+          [step]="rateStep"
+          [value]="rate()"
+          (input)="setRate(+$any($event.target).value)"
+          aria-label="Vitesse de lecture"
+        />
+        <div class="chips">
+          @for (p of presets; track p) {
+            <button type="button" class="chip" [class.active]="rate() === p" (click)="setRate(p)">{{ p * 100 }} %</button>
+          }
+        </div>
+        <small>La hauteur du son ne change pas.</small>
+      </div>
+
+      <div class="tool">
+        <h3>Boucle A-B</h3>
+        <div class="chips">
+          <button type="button" class="chip" (click)="markA()">A {{ formatTime(loop().a) }}</button>
+          <button type="button" class="chip" (click)="markB()">B {{ formatTime(loop().b) }}</button>
+          <button type="button" class="chip" [class.active]="loopEnabled()" [disabled]="!loopReady()" (click)="toggleLoop()">
+            {{ loopEnabled() ? 'Boucle active' : 'Boucler' }}
+          </button>
+          <button type="button" class="chip ghost" [disabled]="loop().a === null && loop().b === null" (click)="clearLoop()">Effacer</button>
+        </div>
+        <small>Marquez A puis B pendant la lecture pour répéter le passage.</small>
+      </div>
+    </div>
+  </details>
+
+  <button type="button" class="close" (click)="close()" aria-label="Fermer le lecteur">×</button>
+</section>

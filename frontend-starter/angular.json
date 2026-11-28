@@ -1,0 +1,49 @@
+{
+    "version": 1,
+    "projects": {
+        "gpc": {
+            "projectType": "application",
+            "root": "",
+            "sourceRoot": "src",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "src/main.ts",
+                        "tsConfig": "tsconfig.app.json",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "public"
+                            }
+                        ],
+                        "styles": [
+                          "src/material-theme.scss",
+                          "src/styles.css"
+                        ]
+                    }
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "configurations": {
+                        "development": {
+                            "buildTarget": "gpc:build"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                },
+                "test": {
+                    "builder": "@angular/build:unit-test",
+                    "options": {
+                        "buildTarget": "gpc:build",
+                        "tsConfig": "tsconfig.spec.json",
+                        "setupFiles": ["src/test-setup.ts"]
+                    }
+                }
+            }
+        }
+    },
+    "cli": {
+      "analytics": "22b1c7bc-7dd4-45a9-904a-babc2fabbdbd"
+    }
+}

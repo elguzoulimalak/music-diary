@@ -1,0 +1,119 @@
+:host { display: block; }
+
+.brand { display: flex; align-items: center; gap: 0.55rem; font-family: var(--display); font-size: 1.3rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); text-decoration: none; }
+.brand:hover { color: var(--text); }
+.logo {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-family: var(--sans);
+  font-size: 1rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 8px;
+}
+
+/* ---------- Signed in: sidebar + content ---------- */
+.shell { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 1.2rem 0.8rem 1rem;
+  background: #0c0f1dcc;
+  border-right: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+.bar { padding: 0 0.5rem 1.4rem; }
+.menu-btn { display: none; }
+.nav-wrap { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 1rem; }
+
+nav { display: grid; gap: 0.15rem; }
+nav a, .who {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+nav a:hover, .who:hover { color: var(--text); background: var(--surface-2); }
+/* Active page: green text, tinted background and a bar on the left. */
+nav a.active, .who.active { color: var(--text); background: var(--accent-soft); }
+nav a.active svg { color: var(--accent); }
+nav a.active::before {
+  content: '';
+  position: absolute;
+  left: -0.8rem;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+nav svg { flex: none; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.account { display: grid; gap: 0.5rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 50%;
+}
+.who-text { display: grid; min-width: 0; line-height: 1.25; }
+.who-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.who-text small { font-size: 0.78rem; font-weight: 400; color: var(--muted); }
+.logout { width: 100%; font-size: 0.88rem; }
+
+main { width: 100%; max-width: 1180px; padding: 2rem clamp(1rem, 3vw, 2.5rem) calc(var(--player-h) + 2.5rem); }
+
+/* ---------- Signed out ---------- */
+.public-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem clamp(1rem, 4vw, 2.5rem); border-bottom: 1px solid var(--line); background: #0c0f1dcc; }
+.public-bar nav { display: flex; gap: 0.2rem; }
+.public-bar nav a.active::before { display: none; }
+main.public { max-width: 480px; margin: 0 auto; padding-top: 3rem; }
+
+/* ---------- Phone: compact bar, menu opens below it ---------- */
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .sidebar { position: sticky; z-index: 30; height: auto; padding: 0; border-right: 0; border-bottom: 1px solid var(--line); background: #0c0f1df2; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 1rem; }
+  .menu-btn { display: inline-flex; min-height: 2.2rem; padding: 0.3rem 0.9rem; }
+  .nav-wrap { display: none; padding: 0.2rem 1rem 1rem; }
+  .sidebar.open .nav-wrap { display: flex; }
+  nav a.active::before { left: -0.2rem; }
+  main { padding-top: 1.3rem; }
+}
+
+/* Notifications: number of unread ones on the link, a dot on the phone Menu button. */
+.count-badge {
+  margin-left: auto;
+  min-width: 1.35rem;
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35rem;
+  text-align: center;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 999px;
+  animation: badge-in 200ms var(--ease);
+}
+@keyframes badge-in { from { transform: scale(0.4); opacity: 0; } }
+.menu-btn { position: relative; }
+.menu-dot { position: absolute; top: -0.2rem; right: -0.2rem; width: 0.65rem; height: 0.65rem; background: var(--accent); border: 2px solid var(--bg); border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .count-badge { animation: none; }
+}

@@ -1,0 +1,152 @@
+<section>
+  <header class="page-head">
+    <div>
+      @if (projectId) {
+        <a class="back" [routerLink]="['/projects', projectId]">← {{ projectTitle() || 'Mon projet' }}</a>
+      }
+      <h1>Piano</h1>
+      @if (projectId) {
+        <p class="lead">Enregistrez une maquette : elle deviendra la prochaine version de <b>{{ projectTitle() || 'votre projet' }}</b>.</p>
+      } @else {
+        <p class="lead">Jouez à la souris ou au clavier, enregistrez, réécoutez, puis ajoutez le morceau à vos pistes.</p>
+      }
+    </div>
+  </header>
+
+  <!-- Dark console: status display, keyboard, then the transport right under the keys. -->
+  <div class="console" [class.is-recording]="recording()">
+    <div class="console-top">
+      <span class="rec-light" [class.on]="recording()" aria-hidden="true"></span>
+      @switch (state()) {
+        @case ('recording') {
+          <p class="rec-status" role="status">Enregistrement… <span class="time">{{ elapsedLabel() }}</span> · {{ noteCount() }} note(s)</p>
+        }
+        @case ('rendering') { <p class="console-status" role="status">Création du fichier audio…</p> }
+        @case ('ready') { <p class="console-status">Prise terminée : {{ notes().length }} note(s)</p> }
+        @default { <p class="console-status">Prêt à enregistrer</p> }
+      }
+      @if (state() === 'recording' && backingState() === 'ready') {
+        <p class="console-status backing">La V{{ baseVersion()?.versionNumber }} joue en fond.</p>
+      }
+      @if (state() === 'idle' && projectId && versions().length) {
+        <label class="base">Jouer par-dessus
+          <select (change)="chooseBase($any($event.target).value)">
+            @for (v of versions(); track v.id) {
+              <option [value]="v.id" [selected]="v.id === baseId()">V{{ v.versionNumber }} · {{ v.title }}</option>
+            }
+            <option value="" [selected]="baseId() === ''">Rien (piano seul)</option>
+          </select>
+        </label>
+      }
+    </div>
+
+    <div class="keys-scroll">
+      <div class="keyboard" role="group" aria-label="Piano : 17 touches, de Do à Mi">
+        @for (pair of whiteKeys; track pair.white.midi) {
+          <div class="slot">
+            <button
+              type="button"
+              class="key white"
+              [class.down]="pressed().has(pair.white.midi)"
+              [attr.aria-label]="pair.white.name"
+              (pointerdown)="$event.preventDefault(); press(pair.white.midi)"
+              (pointerup)="release(pair.white.midi)"
+              (pointerleave)="release(pair.white.midi)"
+            >
+              <span class="note">{{ pair.white.name }}</span>
+              <kbd>{{ pair.white.label }}</kbd>
+            </button>
+            @if (pair.black; as black) {
+              <button
+                type="button"
+                class="key black"
+                [class.down]="pressed().has(black.midi)"
+                [attr.aria-label]="black.name"
+                (pointerdown)="$event.preventDefault(); press(black.midi)"
+                (pointerup)="release(black.midi)"
+                (pointerleave)="release(black.midi)"
+              >
+                <kbd>{{ black.label }}</kbd>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <p class="hint">Clavier de l'ordinateur : <kbd>Q</kbd> à <kbd>M</kbd> pour les touches blanches, <kbd>Z</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> pour les noires.</p>
+
+    <!-- Transport: always the same four buttons, enabled according to the real state. -->
+    <div class="transport" role="group" aria-label="Transport">
+      <button type="button" class="record" (click)="startRecording()"
+        [disabled]="state() === 'recording' || state() === 'rendering' || saving() || backingState() === 'loading'">
+        <span class="rec-icon" aria-hidden="true"></span> {{ state() === 'ready' ? 'Nouvelle prise' : 'Enregistrer' }}
+      </button>
+      <button type="button" class="stop" (click)="stopRecording()" [disabled]="state() !== 'recording'">
+        <span aria-hidden="true">■</span> Arrêter
+      </button>
+      <button type="button" class="replay" (click)="togglePreview(preview)" [disabled]="state() !== 'ready'"
+        [attr.aria-pressed]="previewPlaying()">
+        <span aria-hidden="true">{{ previewPlaying() ? '❚❚' : '▶' }}</span> {{ previewPlaying() ? 'Pause' : 'Réécouter' }}
+      </button>
+      <button type="submit" form="save-take" class="save-btn" [disabled]="state() !== 'ready' || saving()">
+        {{ saving() ? 'Envoi… ' + saveProgress() + ' %' : 'Sauvegarder' }}
+      </button>
+    </div>
+    <audio #preview [src]="previewUrl() || null" hidden (play)="previewPlaying.set(true)"
+      (pause)="previewPlaying.set(false)" (ended)="previewPlaying.set(false)"></audio>
+
+    @if (state() === 'idle' && projectId && versions().length) {
+      @switch (backingState()) {
+        @case ('loading') { <p class="console-status center" role="status">Chargement de la V{{ baseVersion()?.versionNumber }}…</p> }
+        @case ('ready') {
+          <p class="mix" role="status">
+            La V{{ baseVersion()?.versionNumber }} ({{ formatSeconds(backingDuration()) }}) jouera pendant l'enregistrement :
+            le fichier final mélangera la V{{ baseVersion()?.versionNumber }} et votre piano.
+          </p>
+        }
+        @case ('error') { <p class="console-error" role="alert">Impossible de lire cette version. Choisissez-en une autre ou « piano seul ».</p> }
+      }
+    }
+  </div>
+
+  @if (state() === 'ready') {
+    <form id="save-take" class="card save" (submit)="$event.preventDefault(); save()" novalidate>
+      <div class="save-head">
+        <h2>Sauvegarder la prise</h2>
+        <button type="button" class="link" (click)="discard()" [disabled]="saving()">Jeter cette prise</button>
+      </div>
+      <p class="lead">
+        {{ notes().length }} note(s)@if (backingState() === 'ready') {, mélangée(s) avec la V{{ baseVersion()?.versionNumber }}} :
+        {{ projectId ? 'elle deviendra la prochaine version du projet.' : 'elle sera ajoutée à vos pistes.' }}
+      </p>
+      <div class="save-fields">
+        <label>Titre
+          <input type="text" [formControl]="title" maxlength="100" />
+          @if (title.invalid && title.touched) {
+            <small class="error">Donnez un titre au morceau.</small>
+          }
+        </label>
+        <label>Visibilité
+          <select [formControl]="visibility">
+            <option value="private">Privée (moi seulement)</option>
+            <option value="public">Publique</option>
+          </select>
+        </label>
+      </div>
+      @if (saveError()) {
+        <p class="error" role="alert">{{ saveError() }}</p>
+      }
+    </form>
+  }
+
+  @if (message()) {
+    <p class="status" role="status">{{ message() }}</p>
+  }
+  @if (savedTitle()) {
+    @if (projectId) {
+      <p class="success notice" role="status">« {{ savedTitle() }} » est ajoutée au projet. <a [routerLink]="['/projects', projectId]">Voir l'historique</a></p>
+    } @else {
+      <p class="success notice" role="status">« {{ savedTitle() }} » est ajouté à vos pistes. <a routerLink="/tracks">Voir dans Mes fichiers</a></p>
+    }
+  }
+</section>

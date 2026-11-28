@@ -1,0 +1,121 @@
+<section>
+  <header class="page-head">
+    <div>
+      <h1>Mon carnet</h1>
+      <p class="lead">Vos morceaux et toutes leurs versions.</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" (click)="toggleForm()" [attr.aria-expanded]="formOpen()" aria-controls="new-project">
+        {{ formOpen() ? 'Fermer' : '+ Nouveau projet' }}
+      </button>
+    </div>
+  </header>
+
+  <div id="new-project" class="drawer" [hidden]="!formOpen()" role="region" aria-labelledby="new-project-heading">
+    <h2 id="new-project-heading">Nouveau projet</h2>
+    <form (submit)="$event.preventDefault(); create()" novalidate>
+      <label>Titre
+        <input id="new-project-title" type="text" [formControl]="title" placeholder="Nuit à Sophia" maxlength="100" />
+        @if (title.invalid && title.touched) {
+          <small class="error">Donnez un titre au projet.</small>
+        }
+      </label>
+      <label>Statut
+        <select [formControl]="status">
+          @for (s of statuses; track s.value) {
+            <option [value]="s.value">{{ s.label }}</option>
+          }
+        </select>
+      </label>
+      <label>Genre (facultatif)
+        <input type="text" [formControl]="genre" placeholder="Pop, rap, jazz…" maxlength="40" />
+      </label>
+      @if (createError()) {
+        <p class="error" role="alert">{{ createError() }}</p>
+      }
+      <div class="form-actions">
+        <button type="submit" [disabled]="creating()">{{ creating() ? 'Création…' : 'Créer le projet' }}</button>
+        <button type="button" class="ghost" (click)="formOpen.set(false)">Annuler</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="chips filters" role="group" aria-label="Filtrer par statut">
+    <button type="button" class="chip" [class.active]="filter() === ''" [attr.aria-pressed]="filter() === ''" (click)="setFilter('')">Tous</button>
+    @for (s of statuses; track s.value) {
+      <button type="button" class="chip" [class.active]="filter() === s.value" [attr.aria-pressed]="filter() === s.value" (click)="setFilter(s.value)">{{ s.label }}</button>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="status" role="status">Chargement des projets…</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <!-- Projects as a collection of album covers. -->
+  <ul class="covers">
+    @for (project of projects(); track project.id) {
+      <li>
+        <a class="project" [routerLink]="['/projects', project.id]">
+          @let c = cover(project.id);
+          <span class="cover" [class]="'cover pattern-' + c.pattern" [style]="c.style" aria-hidden="true">
+            <span class="disc"></span>
+            <span class="count"><b>{{ project.versionCount }}</b> version{{ project.versionCount > 1 ? 's' : '' }}</span>
+          </span>
+          <span class="meta">
+            <b class="title">{{ project.title }}</b>
+            <small>{{ details(project) }}</small>
+            <span class="badge" [class]="'badge status-' + project.status">{{ statusLabel(project.status) }}</span>
+          </span>
+        </a>
+      </li>
+    } @empty {
+      @if (!loading() && !error()) {
+        <li class="empty-state">
+          @if (filter()) {
+            Aucun projet « {{ statusLabel($any(filter())) }} ».
+          } @else {
+            Votre carnet est vide : créez votre premier projet, puis ajoutez une mélodie en V1.
+            <br /><button type="button" class="link-btn" (click)="toggleForm()">Créer un projet</button>
+          }
+        </li>
+      }
+    }
+  </ul>
+
+  <section class="recent-block" aria-labelledby="recent-title">
+    <h2 id="recent-title">Dernières maquettes</h2>
+    @if (recentVersions().length) {
+      <ul class="rows recent">
+        @for (item of recentVersions(); track item.version.id) {
+          <li [class.playing]="playingId() === item.version.id">
+            <button type="button" class="play-btn" (click)="play(item.project, item.version)"
+              [attr.aria-label]="'Écouter ' + item.project.title + ' V' + item.version.versionNumber">▶</button>
+            @let c = cover(item.project.id);
+            <span [class]="'mini-cover cover pattern-' + c.pattern" [style]="c.style" aria-hidden="true"></span>
+            <span class="info">
+              <b>{{ item.project.title }} · V{{ item.version.versionNumber }}</b>
+              <small>{{ formatDate(item.version.createdAt) }}</small>
+            </span>
+            @if (playingId() === item.version.id) {
+              <span class="eq" [class.paused]="!isPlaying()" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="sr-only">En écoute</span>
+            }
+          </li>
+        }
+      </ul>
+    } @else if (!loading()) {
+      <p class="status">Vos maquettes apparaîtront ici.</p>
+    }
+    @if (playError()) {
+      <p class="error" role="alert">{{ playError() }}</p>
+    }
+  </section>
+
+  @if (audioUrl()) {
+    <app-practice-player [src]="audioUrl()" [title]="playingTitle()"
+      (playingChange)="isPlaying.set($event)" (ended)="playingId.set(null)" (closed)="stop()" />
+  }
+</section>

@@ -1,0 +1,41 @@
+<section class="comments" aria-label="Commentaires">
+  <h3>
+    Commentaires
+    @if (comments(); as list) { <span class="count">{{ list.length }}</span> }
+  </h3>
+
+  @if (comments() === null) {
+    <p class="status" role="status">Chargement des commentaires…</p>
+  } @else {
+    <ul class="list">
+      @for (c of comments(); track c.id) {
+        <li>
+          <span class="avatar" aria-hidden="true">{{ initials(c.author.name) }}</span>
+          <div class="body">
+            <p class="meta"><b>{{ c.author.name }}</b> <small>{{ formatDate(c.createdAt) }}</small></p>
+            <p class="text">{{ c.text }}</p>
+          </div>
+          @if (c.canDelete) {
+            <button type="button" class="link" (click)="remove(c)" [disabled]="busyId() === c.id"
+              [attr.aria-label]="'Supprimer le commentaire de ' + c.author.name">Supprimer</button>
+          }
+        </li>
+      } @empty {
+        @if (!error()) { <li class="empty">Pas encore de commentaire.</li> }
+      }
+    </ul>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <form (submit)="$event.preventDefault(); send()" novalidate>
+    <label class="sr-only" [attr.for]="'comment-' + trackId()">Votre commentaire</label>
+    <textarea [id]="'comment-' + trackId()" [formControl]="text" rows="2" [attr.maxlength]="max" [placeholder]="placeholder()"></textarea>
+    <div class="form-row">
+      <small class="hint" [class.error]="text.value.length > max">{{ text.value.length }} / {{ max }}</small>
+      <button type="submit" [disabled]="sending() || !text.value.trim()">{{ sending() ? 'Envoi…' : 'Commenter' }}</button>
+    </div>
+  </form>
+</section>

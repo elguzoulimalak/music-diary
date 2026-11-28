@@ -1,0 +1,44 @@
+<section>
+  <header class="page-head">
+    <div>
+      <h1>Mon profil</h1>
+      <p class="lead">Les informations de votre compte.</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <p class="status" role="status">Chargement…</p>
+  }
+  @if (auth.currentUser(); as user) {
+    <div class="identity card">
+      <span class="avatar" aria-hidden="true">{{ initials(user.name) }}</span>
+      <dl>
+        <div><dt>Nom</dt><dd>{{ user.name }}</dd></div>
+        <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+        <div><dt>Inscription</dt><dd>{{ formatDate(user.createdAt) }}</dd></div>
+      </dl>
+    </div>
+
+    <form class="card rename" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2>Modifier mon nom</h2>
+      <label>Nouveau nom
+        <input formControlName="name" autocomplete="name" />
+        @if (form.controls.name.invalid && form.controls.name.touched) {
+          <small class="error">Le nom ne peut pas être vide.</small>
+        }
+      </label>
+      <div>
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  }
+  @if (success()) {
+    <p class="success" role="status">{{ success() }}</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+    <button type="button" class="ghost" (click)="load()">Réessayer</button>
+  }
+</section>

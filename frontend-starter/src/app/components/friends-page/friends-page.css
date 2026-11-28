@@ -1,0 +1,30 @@
+:host { display: block; max-width: 760px; }
+
+.list-title { margin: 1.4rem 0 0.6rem; }
+.list-title:first-of-type { margin-top: 0; }
+.drawer form.invite { grid-template-columns: minmax(0, 1fr) auto; }
+.drawer form.invite .form-actions { grid-column: auto; margin: 0 0 0.6rem; }
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 50%;
+}
+.incoming > li { background: var(--amber-soft); }
+.state-in { color: var(--amber); background: var(--surface); border-color: transparent; }
+.actions { display: flex; gap: 0.4rem; flex: none; }
+
+@media (max-width: 600px) {
+  .people > li { flex-wrap: wrap; }
+  .people .info { flex-basis: calc(100% - 3.2rem); }
+  .people .badge { margin-left: 3.1rem; }
+  .people > li > button, .actions { margin-left: auto; }
+  .drawer form.invite { grid-template-columns: minmax(0, 1fr); }
+}
