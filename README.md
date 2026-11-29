@@ -10,7 +10,7 @@ fichiers audio), sans le réécrire.
 
 ## 🎬 Vidéo de démonstration
 
-▶️ **[Voir la vidéo de démonstration](LIEN_VIDEO)**
+▶️ **[Voir la vidéo de démonstration](https://drive.google.com/file/d/1HQJoZN6WX1iz2dXge8unfPRWjYLss1R6/view?usp=drive_link)**
 
 <!-- Remplacer LIEN_VIDEO par le lien de la vidéo (YouTube non répertoriée, Google Drive…). -->
 
