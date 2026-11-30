@@ -48,7 +48,7 @@ partager seulement avec des amis, qui peuvent la commenter.
    fond pendant qu'on enregistre. Le fichier final contient les deux
    (« V2 = V1 + piano »). Les notes sont rejouées puis mixées dans le
    navigateur avec un `OfflineAudioContext`, et un fichier WAV est
-   produit. Le serveur n'a reçu aucune modification pour cela.
+   produit. Le mélange se fait entièrement dans le navigateur ; le serveur vérifie seulement que la version de fond appartient au même projet.
 3. **Le mémo vocal au micro.** La page Micro enregistre avec
    `getUserMedia` et `MediaRecorder` et affiche le niveau sonore. Le
    mémo est converti en WAV dans le navigateur, puis devient une version
@@ -110,7 +110,7 @@ navigateur récent.
 
 ```bash
 git clone https://github.com/elguzoulimalak/music-diary.git
-cd AngularM1_Miage_2026_2027_TP123
+cd music-diary
 ```
 
 ### 1. Backend
