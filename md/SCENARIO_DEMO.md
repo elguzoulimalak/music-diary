@@ -33,12 +33,5 @@ Durée visée : 5 à 6 minutes. On montre une histoire, celle du projet
 | 11 | Mon projet | Rendre la V2 publique ; montrer Découvrir avec la recherche | « Une version publique apparaît dans Découvrir pour tout le monde. » |
 | 12 | Terminal | Lancer `npm test` côté backend et frontend, montrer que tout passe | « Chaque fonctionnalité a ses tests unitaires. » |
 
-## Après l'enregistrement
 
-1. Mettre la vidéo en ligne, par exemple sur YouTube en « non répertoriée »
-   ou sur Google Drive en « Tous les utilisateurs disposant du lien ».
-2. Remplacer `LIEN_VIDEO` dans le `README.md` par le lien.
-3. Ouvrir le lien dans une fenêtre privée pour vérifier qu'il est bien
-   accessible sans compte.
-4. Déposer le lien du dépôt GitHub sur le LMS avant le mardi 1er décembre,
-   00:00.
+
