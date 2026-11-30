@@ -1,6 +1,6 @@
-# TP4 — Conception du mini-projet
+# TP4/5/6 — Conception du mini-projet
 
-Ce document correspond à la phase de discussion demandée par le sujet du TP4,
+Ce document correspond à la phase de discussion demandée par le sujet du TP4/5/6,
 avant l'implémentation : fonctionnalités, interfaces, choix techniques et
 découpage du travail.
 
