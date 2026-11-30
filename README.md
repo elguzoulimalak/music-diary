@@ -109,7 +109,7 @@ Prérequis : Node.js 22 ou plus récent, npm, une base MongoDB Atlas et un
 navigateur récent.
 
 ```bash
-git clone https://github.com/elguzoulimalak/AngularM1_Miage_2026_2027_TP123.git
+git clone https://github.com/elguzoulimalak/music-diary.git
 cd AngularM1_Miage_2026_2027_TP123
 ```
 
